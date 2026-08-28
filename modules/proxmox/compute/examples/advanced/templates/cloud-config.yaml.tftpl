@@ -1,0 +1,9 @@
+#cloud-config
+package_update: true
+packages:
+%{ for package in packages ~}
+  - ${package}
+%{ endfor ~}
+
+runcmd:
+  - systemctl enable --now qemu-guest-agent

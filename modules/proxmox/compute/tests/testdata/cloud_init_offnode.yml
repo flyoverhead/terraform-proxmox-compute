@@ -1,0 +1,18 @@
+---
+# A VM referencing a cloud-init snippet while resolving a node other than the
+# one the snippet is uploaded to. The snippet volume would not exist there.
+general_settings:
+  node: pve-test
+  snippet_datastore: local
+  template_id: 9000
+
+cloud_init:
+  base:
+    template: tests/testdata/templates/cloud-config.yaml.tftpl
+    vars:
+      packages: [qemu-guest-agent]
+
+virtual_machines:
+  vm-elsewhere:
+    node: pve-other
+    cloud_init: base

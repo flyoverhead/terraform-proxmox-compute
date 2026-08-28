@@ -1,0 +1,19 @@
+---
+general_settings:
+  node: pve-test
+  datastore: local-lvm
+  cores: 8
+  memory: 4096
+  template_id: 9000
+
+virtual_machines:
+  overridden:
+    cores: 4
+    # Deliberately unsorted: Proxmox returns tags sorted, so the module must
+    # normalise or every plan shows a diff that no apply can converge.
+    tags: [zeta, alpha]
+  inherits-general: {}
+
+containers:
+  ct-inherits:
+    template_file_id: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst

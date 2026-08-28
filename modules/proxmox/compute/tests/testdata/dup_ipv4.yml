@@ -1,0 +1,10 @@
+---
+general_settings:
+  node: pve-test
+  template_id: 9000
+
+virtual_machines:
+  vm-a:
+    ipv4: {address: 10.0.10.11/24, gateway: 10.0.10.1}
+  vm-b:
+    ipv4: {address: 10.0.10.11/24, gateway: 10.0.10.1}

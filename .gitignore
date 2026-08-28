@@ -1,0 +1,37 @@
+# Credentials — never commit. Created before any tfvars file exists.
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+.env
+
+# Terraform state and working files
+.terraform/
+# A reusable module is a library: pinning its dependency resolution for every
+# caller is wrong, so no lock file is committed for the module or its
+# submodules. The examples ARE root modules, so their lock files are tracked
+# to make their provider resolution reproducible.
+.terraform.lock.hcl
+!modules/proxmox/compute/examples/*/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.tfstate.lock.info
+
+# Plan output
+*.tfplan
+tfplan*
+
+# OS
+.DS_Store
+
+# Working artifacts kept on disk but out of version control (owner's choice).
+# The design spec and implementation plan live in docs/ locally; the SDD ledger
+# and per-task reports live in .superpowers/; editor/agent config in .claude/.
+.claude/
+.superpowers/
+docs/

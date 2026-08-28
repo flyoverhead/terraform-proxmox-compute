@@ -1,0 +1,13 @@
+---
+general_settings:
+  node: pve-test
+  template_id: 9000
+
+virtual_machines:
+  vm-a:
+    vm_id: 9901
+
+containers:
+  ct-b:
+    vm_id: 9901
+    template_file_id: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst

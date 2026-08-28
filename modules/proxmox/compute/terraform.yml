@@ -1,0 +1,17 @@
+# This file is a tflint-only fixture. It exists solely so that tflint can
+# statically resolve file(var.config_file) when it treats this module
+# directory as a root module for linting purposes (var.config_file defaults
+# to the literal "terraform.yml").
+#
+# It is NOT usable configuration and no real caller ever reads it: file()
+# resolves relative to the caller's root module directory, not this module's
+# directory, so a caller invoking this module always resolves its own
+# config_file against its own working directory, never against this file.
+#
+# Real configuration lives in the caller's directory. See this module's
+# README.md for the config_file input and the terraform.yml schema it
+# expects.
+---
+general_settings: {}
+virtual_machines: {}
+containers: {}

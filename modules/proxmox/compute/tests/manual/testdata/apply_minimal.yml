@@ -1,0 +1,32 @@
+---
+# Testdata for tests/manual/apply_minimal.tftest.hcl. Deliberately modelled on
+# examples/minimal/terraform.yml (DHCP, no SSH, no cloud-init snippets) but
+# with vm_id values 9906/9956 and its own pool name, so a manual test run can
+# never collide with the examples/minimal guests (9901/9951) or any of the
+# other examples' pools (tf-verify-minimal/-complete/-advanced).
+general_settings:
+  node: pve-01
+  pool: tf-verify-manual
+  datastore: local-lvm
+  bridge: vmbr0
+  tags: [tf-verify]
+  template_id: 9000
+  cores: 2
+  memory: 2048
+  # Template 9000 has no qemu-guest-agent installed. With agent: true the
+  # provider blocks for its full 15-minute agent timeout waiting for IP
+  # addresses that never arrive (see the README's "agent trap" section).
+  agent: false
+
+virtual_machines:
+  tfverify-vm-manual:
+    vm_id: 9906
+    ipv4: {address: dhcp}
+
+containers:
+  tfverify-ct-manual:
+    vm_id: 9956
+    template_file_id: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    os_type: debian
+    disk_size: 8
+    ipv4: {address: dhcp}

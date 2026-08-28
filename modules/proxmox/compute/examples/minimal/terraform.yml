@@ -1,0 +1,30 @@
+---
+general_settings:
+  node: pve-01
+  pool: tf-verify-minimal
+  datastore: local-lvm
+  bridge: vmbr0
+  tags: [tf-verify]
+  template_id: 9000
+  cores: 2
+  memory: 2048
+  # Explicit here for clarity, though this is also the module's default.
+  # Template 9000 has no qemu-guest-agent installed, and this example ships no
+  # cloud-init snippet to install one. Enabling it (agent: true) would require
+  # the template to have qemu-guest-agent installed and running; otherwise the
+  # provider blocks for its full 15-minute agent timeout waiting for IP
+  # addresses that never arrive.
+  agent: false
+
+virtual_machines:
+  tfverify-vm-01:
+    vm_id: 9901
+    ipv4: {address: dhcp}
+
+containers:
+  tfverify-ct-01:
+    vm_id: 9951
+    template_file_id: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    os_type: debian
+    disk_size: 8
+    ipv4: {address: dhcp}

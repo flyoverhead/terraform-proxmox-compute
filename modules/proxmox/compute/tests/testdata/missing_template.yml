@@ -1,0 +1,6 @@
+---
+general_settings:
+  node: pve-test
+
+virtual_machines:
+  vm-no-template: {}

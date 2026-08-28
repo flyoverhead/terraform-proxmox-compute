@@ -1,0 +1,18 @@
+---
+# cloud_init declared on the container itself. Cloud-init snippets are VM-only
+# in this module, so accepting this would silently ignore it.
+general_settings:
+  node: pve-test
+  snippet_datastore: local
+  template_id: 9000
+
+cloud_init:
+  base:
+    template: tests/testdata/templates/cloud-config.yaml.tftpl
+    vars:
+      packages: [qemu-guest-agent]
+
+containers:
+  ct-with-cloud-init:
+    template_file_id: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst
+    cloud_init: base

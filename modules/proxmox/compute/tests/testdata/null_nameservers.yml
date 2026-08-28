@@ -1,0 +1,23 @@
+---
+# Regression fixture: a bare `nameservers:` key (no value) decodes via
+# yamldecode() to null, not []. general_settings.nameservers here overrides
+# the def_* default (`[]`) with null for every VM and container that does
+# not set its own nameservers, exercising the null-safe dns gate in both
+# submodules.
+general_settings:
+  node: pve-test
+  pool: tf-verify
+  datastore: local-lvm
+  template_id: 9000
+  nameservers:
+
+virtual_machines:
+  tfverify-vm-01:
+    vm_id: 9901
+    ipv4: {address: dhcp}
+
+containers:
+  tfverify-ct-01:
+    vm_id: 9951
+    template_file_id: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst
+    ipv4: {address: dhcp}

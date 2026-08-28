@@ -1,0 +1,22 @@
+---
+# The supported cloud-init shape: the consuming VM stays on the node the
+# snippet is uploaded to, and a general_settings-level cloud_init is inherited
+# harmlessly by the container (snippets are VM-only, so it is dropped).
+general_settings:
+  node: pve-test
+  snippet_datastore: local
+  template_id: 9000
+  cloud_init: base
+
+cloud_init:
+  base:
+    template: tests/testdata/templates/cloud-config.yaml.tftpl
+    vars:
+      packages: [qemu-guest-agent]
+
+virtual_machines:
+  vm-here: {}
+
+containers:
+  ct-here:
+    template_file_id: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst

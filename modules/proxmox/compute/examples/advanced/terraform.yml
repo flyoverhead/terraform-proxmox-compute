@@ -1,0 +1,53 @@
+---
+general_settings:
+  node: pve-01
+  pool: tf-verify-advanced
+  datastore: local-lvm
+  snippet_datastore: local
+  bridge: vmbr0
+  tags: [tf-verify]
+  template_id: 9000
+  cores: 2
+  memory: 2048
+  agent: true
+  username: ansible
+  # An SSH public key is inherently per-user: supply your own here, do not reuse this placeholder.
+  ssh_keys:
+    - CHANGEME-your-ssh-public-key
+  nameservers: [1.1.1.1, 8.8.8.8]
+  searchdomain: example.lab
+
+cloud_init:
+  base:
+    template: templates/cloud-config.yaml.tftpl
+    vars:
+      packages: [qemu-guest-agent]
+  extended:
+    template: templates/cloud-config.yaml.tftpl
+    vars:
+      packages: [qemu-guest-agent, curl, jq, htop]
+
+virtual_machines:
+  tfverify-app-01:
+    vm_id: 9904
+    cores: 4
+    memory: 8192
+    disk_size: 40
+    cloud_init: extended
+    tags: [app, tf-verify]
+    ipv4: {address: 10.0.10.90/24, gateway: 10.0.10.1}
+  tfverify-app-02:
+    vm_id: 9905
+    cloud_init: base
+    ipv4: {address: dhcp}
+
+containers:
+  tfverify-cache-01:
+    vm_id: 9953
+    template_file_id: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    os_type: debian
+    cores: 2
+    memory: 1024
+    disk_size: 8
+    unprivileged: true
+    ipv4: {address: dhcp}
