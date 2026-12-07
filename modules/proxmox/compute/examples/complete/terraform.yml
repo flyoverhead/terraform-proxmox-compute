@@ -32,12 +32,14 @@ virtual_machines:
     memory: 4096
     cloud_init: base
     tags: [tf-verify, web]
-    ipv4: {address: dhcp}
+    ipv4:
+      address: dhcp
   tfverify-db-01:
     vm_id: 9903
     disk_size: 40
     cloud_init: base
-    ipv4: {address: dhcp}
+    ipv4:
+      address: dhcp
 
 containers:
   tfverify-dns-01:
@@ -47,4 +49,5 @@ containers:
     cores: 1
     memory: 512
     disk_size: 8
-    ipv4: {address: dhcp}
+    ipv4:
+      address: dhcp

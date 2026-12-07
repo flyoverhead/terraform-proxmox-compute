@@ -35,3 +35,10 @@ tfplan*
 .claude/
 .superpowers/
 docs/
+
+# Linter configs are owned by the global PT pre-commit hook, which writes the
+# org baseline over them on every commit.
+.pre-commit-config.yaml
+.yamllint
+.tflint.hcl
+.ansible-lint
