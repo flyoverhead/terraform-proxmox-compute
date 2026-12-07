@@ -29,9 +29,16 @@ tfplan*
 # OS
 .DS_Store
 
-# Working artifacts kept on disk but out of version control (owner's choice).
-# The design spec and implementation plan live in docs/ locally; the SDD ledger
-# and per-task reports live in .superpowers/; editor/agent config in .claude/.
+# Change artifacts in docs/changes/ are committed (sdlc standard, see CLAUDE.md).
+# Pre-standard superpowers specs and plans, the SDD ledger and editor/agent
+# config stay local.
 .claude/
 .superpowers/
-docs/
+docs/superpowers/
+
+# Linter configs are owned by the global PT pre-commit hook, which writes the
+# org baseline over them on every commit.
+.pre-commit-config.yaml
+.yamllint
+.tflint.hcl
+.ansible-lint

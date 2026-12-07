@@ -19,7 +19,8 @@ general_settings:
 virtual_machines:
   tfverify-vm-01:
     vm_id: 9901
-    ipv4: {address: dhcp}
+    ipv4:
+      address: dhcp
 
 containers:
   tfverify-ct-01:
@@ -27,4 +28,5 @@ containers:
     template_file_id: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
     os_type: debian
     disk_size: 8
-    ipv4: {address: dhcp}
+    ipv4:
+      address: dhcp

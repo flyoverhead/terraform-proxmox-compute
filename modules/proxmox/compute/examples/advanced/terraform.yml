@@ -35,11 +35,14 @@ virtual_machines:
     disk_size: 40
     cloud_init: extended
     tags: [app, tf-verify]
-    ipv4: {address: 10.0.10.90/24, gateway: 10.0.10.1}
+    ipv4:
+      address: 10.0.10.90/24
+      gateway: 10.0.10.1
   tfverify-app-02:
     vm_id: 9905
     cloud_init: base
-    ipv4: {address: dhcp}
+    ipv4:
+      address: dhcp
 
 containers:
   tfverify-cache-01:
@@ -50,4 +53,5 @@ containers:
     memory: 1024
     disk_size: 8
     unprivileged: true
-    ipv4: {address: dhcp}
+    ipv4:
+      address: dhcp
