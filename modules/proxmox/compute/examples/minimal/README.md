@@ -1,6 +1,8 @@
 # Minimal example
 
-One VM cloned from a template, one Debian container, both on DHCP. No
+One VM cloned from a template, one Debian container with `nesting` enabled
+(systemd 252 asks for it; token support for this is expected but not yet
+verified live), both on DHCP. No
 cloud-init snippets, so this example needs only an API token — no SSH
 access to the node.
 

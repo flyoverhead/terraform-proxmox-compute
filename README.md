@@ -1,13 +1,13 @@
 # `terraform-proxmox-compute`
 
-[![Version](https://img.shields.io/badge/version-0.1.0-blue)](modules/proxmox/compute/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-blue)](modules/proxmox/compute/CHANGELOG.md)
 [![Terraform](https://img.shields.io/badge/terraform-%E2%89%A51.8-844FBA?logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform)
 [![Provider](https://img.shields.io/badge/bpg%2Fproxmox-~%3E%200.111.0-844FBA)](https://registry.terraform.io/providers/bpg/proxmox/latest)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Proxmox%20VE%209.x-E57000?logo=proxmox&logoColor=white)](#-supported-platforms)
-[![Tests](https://img.shields.io/badge/tests-24%20passing-brightgreen)](#-testing)
+[![Tests](https://img.shields.io/badge/tests-39%20passing-brightgreen)](#-testing)
 
-Configuration-driven Terraform module for Proxmox VE: QEMU virtual machines cloned from templates, LXC containers, a resource pool, and cloud-init snippets — all described in a single `terraform.yml` rather than scattered across HCL. Settings cascade from module defaults through cluster-wide settings down to each guest, and nine cross-entity preconditions reject broken configurations before a single API call is made.
+Configuration-driven Terraform module for Proxmox VE: QEMU virtual machines cloned from templates, LXC containers, a resource pool, and cloud-init snippets — all described in a single `terraform.yml` rather than scattered across HCL. Settings cascade from module defaults through cluster-wide settings down to each guest, and twelve cross-entity preconditions reject broken configurations before a single API call is made.
 
 Idempotency is **proven**, not assumed: a destroy → apply → re-plan cycle against a live Proxmox VE 9.2.11 cluster returns no changes.
 
@@ -115,7 +115,7 @@ An entity overrides the cluster-wide setting, which overrides the module default
 
 ## ⚠️ Gotchas
 
-Five things deserve your attention before a first apply. Every one was found the hard way.
+Six things deserve your attention before a first apply. The first five were found the hard way.
 
 - **`agent: true` on a template without qemu-guest-agent stalls for 15 minutes, silently.** The provider blocks waiting for IP addresses that never arrive, then gives up — there is no error to read while it hangs. The default is therefore `false`. Enable it only when the clone template genuinely runs the agent. The trade-off: with the agent off, VM `ipv4_addresses` is empty, because that output comes from the agent.
 
@@ -127,17 +127,17 @@ Five things deserve your attention before a first apply. Every one was found the
 
 - **Cloud-init snippets need SSH and a `snippets`-enabled datastore.** The Proxmox API cannot upload snippets, so the provider shells out over SSH; under API-token auth `ssh.username` is mandatory. Without both, use the inline `user_account` path — which is what the minimal example does.
 
-Containers additionally have **no `features` passthrough** in this module, so if Proxmox warns `Systemd 252 detected. You may need to enable nesting`, there is currently no knob for it.
+- **Container `features` other than `nesting` need `root@pam`, not an API token.** Proxmox reserves `keyctl`, `fuse`, `mknod` and `mount` for `root@pam`, so under token auth those flags are expected to fail at apply; `nesting` — the one Debian 12's systemd 252 asks for — is expected to work with a token on an unprivileged container, though changing it later may not (the provider then sends every flag). The module cannot see the provider's auth, so this is not caught at plan time. Not yet verified live.
 
 ## 🧪 Testing
 
 ```bash
 cd modules/proxmox/compute
 terraform init -backend=false
-terraform test                    # 24 plan-mode run blocks, no cluster needed
+terraform test                    # 39 plan-mode run blocks, no cluster needed
 ```
 
-The suite runs entirely offline against a bogus endpoint — the module declares no data sources, precisely so its tests stay runnable without a cluster. It covers the settings cascade, all nine validation preconditions, the submodule fan-out, and regressions for two bugs that only a live apply could have found.
+The suite runs entirely offline against a bogus endpoint — the module declares no data sources, precisely so its tests stay runnable without a cluster. It covers the settings cascade, all twelve validation preconditions, the submodule fan-out, and regressions for two bugs that only a live apply could have found.
 
 One test is **opt-in** because it creates real guests:
 

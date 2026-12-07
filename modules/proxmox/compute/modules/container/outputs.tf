@@ -22,3 +22,8 @@ output "ipv4_address" {
   description = "Addresses the provider reads back from the container per network device, keyed by device name. Populated after creation; unlike a VM this needs no guest agent, so a DHCP lease is observable here."
   value       = proxmox_virtual_environment_container.this.ipv4
 }
+
+output "features_configured" {
+  description = "Whether a features block is emitted. Read back from the resource, so it reports what reaches the plan."
+  value       = length(try(proxmox_virtual_environment_container.this.features, [])) > 0
+}

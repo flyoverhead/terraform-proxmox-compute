@@ -55,3 +55,8 @@ output "vm_dns_configured" {
   description = "Per-virtual-machine flag for whether a dns block is emitted, keyed by entity name. Exposed for regression testing of the empty-dns idempotency bug."
   value       = { for entity_name, vm in module.vm : entity_name => vm.dns_configured }
 }
+
+output "container_features_configured" {
+  description = "Per-container flag for whether a features block is emitted, keyed by entity name. Exposed for testing that unset features leave existing containers untouched."
+  value       = { for entity_name, ct in module.container : entity_name => ct.features_configured }
+}

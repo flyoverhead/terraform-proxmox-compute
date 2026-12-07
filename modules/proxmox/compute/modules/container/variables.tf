@@ -101,3 +101,15 @@ variable "ipv4" {
     gateway = optional(string)
   })
 }
+
+variable "features" {
+  description = "LXC feature flags. Null omits the features block; an unset attribute takes the provider default (false, no mount types)."
+  type = object({
+    nesting = optional(bool)
+    keyctl  = optional(bool)
+    fuse    = optional(bool)
+    mknod   = optional(bool)
+    mount   = optional(list(string))
+  })
+  default = null
+}

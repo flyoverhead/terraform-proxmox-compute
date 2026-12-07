@@ -1,0 +1,28 @@
+---
+general_settings:
+  node: pve-test
+  datastore: local-lvm
+  template_id: 9000
+  template_file_id: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst
+  features:
+    nesting: true
+
+virtual_machines:
+  vm-plain:
+    vm_id: 9901
+
+containers:
+  ct-inherits:
+    vm_id: 9902
+  ct-override:
+    vm_id: 9903
+    features:
+      fuse: true
+      mount: [nfs, cifs]
+  ct-empty:
+    vm_id: 9904
+    features: {}
+  # A bare key decodes to null and clears the inherited general_settings value.
+  ct-bare:
+    vm_id: 9905
+    features:

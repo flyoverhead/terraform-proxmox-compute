@@ -85,6 +85,7 @@ module "container" {
   start_on_boot  = each.value.start_on_boot
   bridge         = each.value.bridge
   interface_name = each.value.interface_name
+  features       = each.value.features
 
   ssh_keys     = each.value.ssh_keys
   nameservers  = each.value.nameservers

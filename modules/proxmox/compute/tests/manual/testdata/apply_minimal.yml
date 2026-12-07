@@ -30,5 +30,8 @@ containers:
     template_file_id: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
     os_type: debian
     disk_size: 8
+    # Proves re-plan idempotency of a partial features block.
+    features:
+      nesting: true
     ipv4:
       address: dhcp

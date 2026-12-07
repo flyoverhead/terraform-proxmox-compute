@@ -84,6 +84,39 @@ locals {
     entity_name
     if !can(regex("^vmbr[0-9]+$", try(tostring(entity_config.bridge), "")))
   ]
+
+  int_allowed_feature_list = ["nesting", "keyctl", "fuse", "mknod", "mount"]
+
+  # Object conversion in the container submodule drops unknown attributes
+  # silently, so a typo such as `nestng` would vanish without this check. VMs
+  # are read RAW: general_settings.features is a legitimate container default.
+  int_bad_features_list = concat(
+    [
+      for entity_name, entity_config in local.int_container_dict :
+      entity_name
+      if entity_config.features != null
+      && (
+        !can(keys(entity_config.features))
+        || length(setsubtract(try(keys(entity_config.features), []), local.int_allowed_feature_list)) > 0
+      )
+    ],
+    [
+      for entity_name, entity_config in try(local.int_raw_config.virtual_machines, {}) :
+      entity_name
+      if try(entity_config.features, null) != null
+    ]
+  )
+
+  int_privileged_features_list = [
+    for entity_name, entity_config in local.int_container_dict :
+    entity_name
+    if try(tobool(entity_config.unprivileged), true) == false
+    && (
+      try(tobool(entity_config.features.keyctl), false)
+      || try(tobool(entity_config.features.mknod), false)
+      || try(tobool(entity_config.features.nesting), false)
+    )
+  ]
 }
 
 resource "terraform_data" "validate" {
@@ -207,6 +240,30 @@ resource "terraform_data" "validate" {
       on an entity bypasses the def_bridge variable validation entirely and
       would otherwise reach the Proxmox API unchecked.
       Offending guests: ${jsonencode(local.int_bad_bridge_list)}
+      ***********************************************************************
+      EOM
+    }
+
+    precondition {
+      condition     = length(local.int_bad_features_list) == 0
+      error_message = <<-EOM
+      ***********************************************************************
+      <features>: must be a map whose keys are among
+      ${jsonencode(local.int_allowed_feature_list)}, and it is accepted on
+      containers only (virtual machines do not take features).
+      Offending guests: ${jsonencode(local.int_bad_features_list)}
+      ***********************************************************************
+      EOM
+    }
+
+    precondition {
+      condition     = length(local.int_privileged_features_list) == 0
+      error_message = <<-EOM
+      ***********************************************************************
+      <features>: keyctl and mknod apply to unprivileged containers only,
+      and nesting on a privileged container exposes the host's procfs and
+      sysfs to the guest. Set unprivileged: true or drop the flag.
+      Offending containers: ${jsonencode(local.int_privileged_features_list)}
       ***********************************************************************
       EOM
     }
