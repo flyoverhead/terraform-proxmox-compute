@@ -64,4 +64,16 @@ resource "proxmox_virtual_environment_container" "this" {
     name   = var.interface_name
     bridge = var.bridge
   }
+
+  dynamic "features" {
+    for_each = var.features == null ? [] : [var.features]
+
+    content {
+      nesting = features.value.nesting
+      keyctl  = features.value.keyctl
+      fuse    = features.value.fuse
+      mknod   = features.value.mknod
+      mount   = features.value.mount
+    }
+  }
 }

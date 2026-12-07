@@ -38,6 +38,7 @@ locals {
     start_on_boot    = true
     interface_name   = "eth0"
     os_type          = "unmanaged"
+    features         = null
 
     # initialization defaults
     username     = null
@@ -67,6 +68,10 @@ locals {
       {
         name = entity_name
         tags = sort(try(entity_config.tags, local.int_base_settings.tags))
+
+        # general_settings.features is a container default; a VM declaring it
+        # on itself is rejected in validate.tf.
+        features = null
       }
     )
   }

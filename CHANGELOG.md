@@ -4,7 +4,18 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## 2026-12-07
+
+### Added
+
+- `modules/proxmox/compute` (v0.2.0): container `features` passthrough
+  (`nesting`, `keyctl`, `fuse`, `mknod`, `mount`) through the settings
+  cascade, with plan-time rejection of unknown keys, `features` on virtual
+  machines, and `nesting`/`keyctl`/`mknod` on privileged containers. See
+  [`modules/proxmox/compute/CHANGELOG.md`](modules/proxmox/compute/CHANGELOG.md).
+  Change artifacts: [`docs/changes/2026-12-07-lxc-features/`](docs/changes/2026-12-07-lxc-features/).
+
+## 2026-08-28
 
 ### Added
 

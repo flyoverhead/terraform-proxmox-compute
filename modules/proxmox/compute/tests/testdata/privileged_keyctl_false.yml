@@ -1,0 +1,12 @@
+---
+general_settings:
+  node: pve-test
+  template_id: 9000
+  template_file_id: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst
+  unprivileged: false
+
+containers:
+  ct-privileged:
+    features:
+      keyctl: false
+      mknod: false

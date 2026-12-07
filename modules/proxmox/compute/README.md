@@ -83,6 +83,8 @@ general_settings:
   unprivileged: true
   start_on_boot: true
   interface_name: eth0
+  features:                          # optional; omitted = no features block — see "Container features"
+    nesting: true
 
   # cloud-init / initialization defaults
   username: ansible                 # VMs only; ignored for containers, see the asymmetry table
@@ -120,6 +122,11 @@ containers:
     memory: 512
     unprivileged: true
     ipv4: { address: 10.0.10.53/24, gateway: 10.0.10.1 }
+  docker-01:
+    template_file_id: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst
+    features:                        # replaces general_settings.features outright
+      nesting: true
+      keyctl: true                   # root@pam only; an API token cannot set it
 ```
 
 ## Virtual machine and container asymmetry
@@ -133,6 +140,7 @@ than hidden:
 | `ssh_keys` | authorised on the named user, or on the image's default user when no `username` is set | authorised on `root` |
 | `cloud_init` | attached as user-data | **rejected** — see below |
 | `disk_size` | omitting it keeps the template's disk | omitting it takes the provider's rootfs default |
+| `features` | **rejected** when set on the VM; a `general_settings` value is dropped | passed to the container's `features` block — see "Container features" |
 | `cpu_type`, `disk_interface`, `agent`, `stop_on_destroy` | applied | not applicable |
 | `unprivileged`, `start_on_boot`, `os_type`, `interface_name` | not applicable | applied |
 
@@ -150,6 +158,49 @@ on a container and is dropped; `ssh_keys` still reaches the container, but
 lands on `root`, never on a named account. If a caller sets `username` on a
 container expecting a non-root login, that expectation is simply wrong for
 this resource type — there is no configuration that grants it.
+
+## Container features
+
+`features` is a map passed straight to the provider's container `features`
+block. It is unset by default, and then no block is emitted at all, so
+containers that never set it plan exactly as before.
+
+| Key | Type | Effect |
+|---|---|---|
+| `nesting` | bool | Nested namespaces; what systemd 252+ asks for (`Systemd 252 detected. You may need to enable nesting.`). Unprivileged containers only: it exposes host procfs/sysfs to the guest |
+| `keyctl` | bool | The `keyctl()` system call, for example Docker in a container. Unprivileged containers only |
+| `fuse` | bool | FUSE mounts |
+| `mknod` | bool | The `mknod()` system call. Unprivileged containers only; experimental in Proxmox |
+| `mount` | list(string) | Allowed mount types: `nfs` and/or `cifs`; the provider rejects anything else |
+
+A key left out takes the provider default: `false`, or no mount types.
+
+- **The merge is shallow, as everywhere else.** A container's own `features`
+  replaces `general_settings.features` outright; set every flag the container
+  needs on the container itself. A bare `features:` key on a container
+  decodes to null and opts that container out of `general_settings.features`.
+- **API tokens are expected to set `nesting` only, and only on unprivileged
+  containers.** Proxmox lets only `root@pam` change the other feature flags,
+  and possibly any flag on a privileged container. Under the token auth this
+  module documents, `keyctl`, `fuse`, `mknod` and `mount` are expected to fail
+  at apply with a permission error. A further caveat: the provider sends only
+  the flags that are `true` when it creates a container, but every flag
+  (`nesting=1,keyctl=0,…`) when it updates one, so changing `features` on an
+  existing container may hit the same permission error even for `nesting`.
+  The module cannot see which auth the provider uses, so none of this is
+  checked at plan time. None of it is verified against a live cluster yet.
+- **Turn flags off explicitly.** Once a flag is applied, set it to `false`
+  and apply before deleting the `features` key; whether removing the block
+  alone resets the flags on Proxmox is not verified.
+- **Changes are expected to take effect at the next container start.** The
+  provider updates the container config in place; Proxmox applies feature
+  flags when the container starts. Not yet verified against a live cluster.
+- Unknown keys, a non-map value, `features` on a virtual machine, and
+  `nesting`/`keyctl`/`mknod: true` on a privileged container are rejected at
+  plan time.
+  A wrong type on a known key (`nesting: "yes"`) fails during type conversion,
+  and that error names the container submodule's `features` input rather than
+  `terraform.yml`.
 
 ## The `agent` trap
 
@@ -241,8 +292,9 @@ never passes through a `def_*` variable, so only a precondition on the
 duplicate `vm_id` across both guest types, duplicate static IPv4, a name shared
 by a VM and a container, a missing `template_id`/`template_file_id`, a static
 address without a CIDR suffix or gateway, a dangling `cloud_init` reference,
-the two cloud-init rules above, and the resolved `bridge` against
-`^vmbr[0-9]+$`.
+the two cloud-init rules above, the resolved `bridge` against
+`^vmbr[0-9]+$`, an unknown or misplaced `features` key, and `nesting`/`keyctl`/`mknod`
+on a privileged container.
 
 `node`, `datastore`, `disk_interface` and `cpu_type` are deliberately **not**
 pattern-checked: they are cluster-specific strings with no knowable valid form,
@@ -283,17 +335,6 @@ in `tests/` — reaches out to a real API. The plan-mode tests must be able to
 run offline against a fixture provider, so all cluster-state reads (node
 lists, datastore occupancy, existing guest ids) live in `examples/discovery`
 instead, which is read-only by design and never a dependency of this module.
-
-## Known limitations
-
-- **No `features` passthrough for containers.** The provider's container
-  resource supports a `features` block (nesting, keyctl, fuse, mount types),
-  but this module exposes no configuration path to it. Proxmox will print a
-  warning such as `Systemd 252 detected. You may need to enable nesting.` on
-  a Debian 12 container, and there is currently no way for a caller of this
-  module to set `features.nesting = true` in response. This is a real,
-  acknowledged gap, not an intended restriction — record it here rather than
-  hide it.
 
 ## Examples
 
@@ -405,6 +446,7 @@ guests**.
 | Name | Description |
 | ---- | ----------- |
 | <a name="output_cloud_init_file_ids"></a> [cloud\_init\_file\_ids](#output\_cloud\_init\_file\_ids) | Cloud-init snippet file ids keyed by cloud\_init section key. |
+| <a name="output_container_features_configured"></a> [container\_features\_configured](#output\_container\_features\_configured) | Per-container flag for whether a features block is emitted, keyed by entity name. Exposed for testing that unset features leave existing containers untouched. |
 | <a name="output_containers"></a> [containers](#output\_containers) | Provisioned containers keyed by entity name. |
 | <a name="output_pool_id"></a> [pool\_id](#output\_pool\_id) | Resource pool created for these guests, or null when no pool is configured. |
 | <a name="output_resolved_containers"></a> [resolved\_containers](#output\_resolved\_containers) | Container settings after the def\_* -> general\_settings -> entity cascade. Exposed for inspection and testing; not a resource attribute. |

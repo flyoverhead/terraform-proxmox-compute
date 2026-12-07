@@ -4,6 +4,35 @@ All notable changes to this module are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- Container `features` setting in `terraform.yml`, valid in
+  `general_settings` and per container, passed to the provider's
+  `features` block: `nesting`, `keyctl`, `fuse`, `mknod` (bool) and
+  `mount` (list of mount types). Unset by default, in which case no block is
+  emitted and existing containers plan unchanged. Shallow merge: a
+  container's own map replaces the `general_settings` one.
+- `container` submodule input `features` (typed object, default `null`) and
+  output `features_configured`.
+- Root output `container_features_configured`, for testing that unset
+  features emit no block.
+- Two preconditions in `validate.tf` (twelve in total): unknown or
+  misplaced `features` keys (including any `features` declared on a virtual
+  machine), and `nesting`/`keyctl`/`mknod` set to `true` on a privileged
+  container.
+- 15 plan-mode `terraform test` runs (39 in total), in
+  `tests/features.tftest.hcl` and `tests/validation.tftest.hcl`.
+- `examples/minimal` enables `nesting` on its Debian 12 container.
+
+### Not verified
+
+- No live apply: the test cluster was unavailable. Re-plan idempotency with
+  a partial `features` block rests on the provider's v0.111.1 read path
+  (schema defaults of `false`), and the `root@pam` requirement for flags
+  other than `nesting` under API-token auth is documented, not observed.
+
 ## [0.1.0] - 2026-08-28
 
 ### Added
